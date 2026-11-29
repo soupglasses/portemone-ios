@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
-import CoreML
-import Vision
 import XCTest
+import ZXingCpp
 
 @MainActor
 final class PortemoneUITests: XCTestCase {
@@ -45,7 +44,9 @@ final class PortemoneUITests: XCTestCase {
     app.buttons["Add a card"].firstMatch.tap()
     fill("Issuer", with: "Corner Shop")
     fill("Label", with: "Member")
-    app.buttons["Code format"].firstMatch.tap()
+    let format = app.button(containing: "Code format")
+    scroll(to: format)
+    format.tap()
     let code39 = app.button(containing: "Code 39")
     scroll(to: code39)
     code39.tap()
@@ -102,6 +103,10 @@ final class PortemoneUITests: XCTestCase {
       for: [.elementDetection, .hitRegion, .sufficientElementDescription, .trait])
   }
 
+  override func tearDown() async throws {
+    attachScreenIfFailed()
+  }
+
   private func launch(_ argument: String) {
     app.launchArguments = [argument]
     app.launch()
@@ -121,17 +126,12 @@ final class PortemoneUITests: XCTestCase {
 
   /// What a scanner pointed at the screen reads, once it has stopped moving.
   private func codesOnScreen() throws -> [String] {
+    // Vision cannot load its models in a simulator on a virtual Mac, as GitHub's are.
+    let reader = ZXIBarcodeReader()
     var last: [String] = []
     for _ in 0..<10 {
-      let request = VNDetectBarcodesRequest()
-      // A simulator on a virtual Mac, as GitHub's, only runs Vision on the processor.
-      let processor = try request.supportedComputeStageDevices[.main]?.first {
-        if case .cpu = $0 { true } else { false }
-      }
-      if let processor { request.setComputeDevice(processor, for: .main) }
-      let screenshot = XCUIScreen.main.screenshot().pngRepresentation
-      try VNImageRequestHandler(data: screenshot).perform([request])
-      let codes = (request.results ?? []).compactMap(\.payloadStringValue)
+      let screenshot = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
+      let codes = try reader.read(screenshot).map(\.text)
       if !codes.isEmpty, codes == last { return codes }
       last = codes
       RunLoop.current.run(until: .now + 0.5)
