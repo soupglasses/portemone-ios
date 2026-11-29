@@ -94,7 +94,7 @@ Take them again after a visible change, and commit those in `docs/assets/screens
 mise run update-screenshots
 ```
 
-Without a Mac, run the Screenshots workflow on GitHub and download its `readme-screenshots` artifact.
+Without a Mac, run the Screenshots workflow on GitHub and download what it saves.
 
 ## Build and install
 
@@ -129,10 +129,7 @@ Enter the address that `wrangler deploy` prints as `RelayURL` in `Support/App-In
 
 ## TestFlight
 
-Run the TestFlight workflow on GitHub to upload a branch to TestFlight, with the number of the
-workflow run as its build number. `MARKETING_VERSION` in `project.yml` is its version.
-
-Set this up once:
+`MARKETING_VERSION` in `project.yml` is the version of an upload. Uploading needs this once:
 
 - Register the app group `group.dev.finnes.portemone` and the identifiers `dev.finnes.portemone`
   and `dev.finnes.portemone.widget` under **Certificates, Identifiers & Profiles**. Both identifiers
@@ -140,16 +137,14 @@ Set this up once:
 - Create the app in App Store Connect with the identifier `dev.finnes.portemone`.
 - Create an App Store Connect API key with the Admin role under **Users and Access >
   Integrations**, which Xcode needs to create the certificate that it signs with.
-- Save the key's file, its key ID and its issuer ID as the repository secrets `ASC_KEY`,
-  `ASC_KEY_ID` and `ASC_ISSUER_ID`, and your team ID as the repository variable `APPLE_TEAM_ID`.
+- Save the key, its key ID, its issuer ID and your team ID as the repository secrets and the
+  variable that the TestFlight workflow reads.
 
-`mise run testflight` does the same from a Mac, with the same names in the environment, the path of
-the key's file as `ASC_KEY_PATH` and a `BUILD_NUMBER` that is higher than the last upload's.
+An upload from a Mac needs a `BUILD_NUMBER` that is higher than the last upload's.
 
 ## Checks
 
-[hk](https://hk.jdx.dev) runs the linters before a commit, and the tests of the packages as well
-before a push. Set it up once:
+[hk](https://hk.jdx.dev) runs the checks before a commit and before a push. Set it up once:
 
 ```sh
 hk install --mise
