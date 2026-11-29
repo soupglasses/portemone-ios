@@ -44,7 +44,7 @@ jobs:
   ui-tests:
     name: UI tests
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       MISE_TASK_RUN_AUTO_INSTALL: false
     steps:
