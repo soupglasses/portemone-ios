@@ -147,12 +147,14 @@ struct CardEditor: View {
     Section("Card") {
       FieldRow("Issuer") {
         TextField("Issuer", text: $card.brand, prompt: Text("Shop or club"))
+          .accessibilityLabel("Issuer")
           .focused($focus, equals: .brand)
           .textInputAutocapitalization(.words)
       }
       if hasTriedToSave, card.brand.isBlank { FieldProblem(Self.missingBrand) }
       FieldRow("Label") {
         TextField("Label", text: $card.label, prompt: Text("Member"))
+          .accessibilityLabel("Label")
           .focused($focus, equals: .label)
           .textInputAutocapitalization(.words)
       }
@@ -173,6 +175,7 @@ struct CardEditor: View {
       }
       FieldRow("Number") {
         TextField("Code value", text: $card.value, prompt: Text("As on the card"))
+          .accessibilityLabel("Code value")
           .focused($focus, equals: .value)
           .autocorrectionDisabled()
           .textInputAutocapitalization(.never)
@@ -350,6 +353,7 @@ struct CardEditor: View {
 
 /// A text field after its name. The names share a column, so that the fields line up, and the
 /// text starts at the leading edge, where a space typed at its end shows.
+/// VoiceOver skips the name, so a field with a prompt needs an accessibility label of its own.
 private struct FieldRow<Field: View>: View {
   private let title: LocalizedStringKey
   private let field: Field
