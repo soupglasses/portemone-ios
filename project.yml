@@ -85,3 +85,5 @@ schemes:
         Portemone: all
     test:
       targets: [PortemoneUITests]
+      # A recording of every failed test makes the result bundle hundreds of megabytes.
+      preferredScreenCaptureFormat: screenshots

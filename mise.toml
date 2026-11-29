@@ -96,7 +96,11 @@ exit 1
 
 [tasks.test-app]
 description = "Test the app in the simulator, on a Mac"
-run = "mise run ui-tests -skip-testing:PortemoneUITests/ReadmeScreenshotTests"
+run = "mise run ui-tests -only-testing:PortemoneUITests/PortemoneUITests"
+
+[tasks.test-arrivals]
+description = "Test arrivals at a store in the simulator, on a Mac, which takes minutes"
+run = "mise run ui-tests -only-testing:PortemoneUITests/ArrivalTests"
 
 [tasks.update-screenshots]
 description = "Take the README's screenshots in the simulator, on a Mac"
