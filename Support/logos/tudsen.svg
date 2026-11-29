@@ -1,0 +1,12 @@
+<!-- SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev> -->
+<!-- SPDX-License-Identifier: LicenseRef-All-Rights-Reserved -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Tudsen: the head of a grumpy toad</title>
+  <g fill="#3D2314">
+    <circle cx="70" cy="76" r="54"/>
+    <circle cx="186" cy="76" r="54"/>
+    <ellipse cx="128" cy="150" rx="126" ry="86"/>
+  </g>
+  <path fill="#2CC4B4" d="M38 72h64a32 32 0 0 1-64 0zM154 72h64a32 32 0 0 1-64 0z"/>
+  <path fill="none" stroke="#2CC4B4" stroke-width="22" stroke-linecap="round" d="M60 190q68-52 136 0"/>
+</svg>

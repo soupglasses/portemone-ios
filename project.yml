@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+name: Portemone
+options:
+  deploymentTarget:
+    iOS: "26.0"
+packages:
+  Core:
+    path: Core
+  LogoRenderer:
+    path: LogoRenderer
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  CardKit:
+    type: library.static
+    platform: iOS
+    sources: [Sources/CardKit]
+    dependencies:
+      - package: Core
+        product: Barcodes
+      - package: Core
+        product: Cards
+      - package: Core
+        product: Geofencing
+      - package: LogoRenderer
+  Portemone:
+    type: application
+    platform: iOS
+    sources: [Sources/Portemone, Support/Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.finnes.portemone
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Support/App-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/Portemone.entitlements
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    dependencies:
+      - target: CardKit
+      - target: PortemoneWidget
+        embed: true
+  PortemoneWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Sources/PortemoneWidget]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.finnes.portemone.widget
+        INFOPLIST_FILE: Support/Widget-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/Widget.entitlements
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    dependencies:
+      - target: CardKit
+      - package: Core
+        product: Cards
+  PortemoneUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Portemone
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.finnes.portemone.uitests
+schemes:
+  Portemone:
+    build:
+      targets:
+        Portemone: all
+    test:
+      targets: [PortemoneUITests]

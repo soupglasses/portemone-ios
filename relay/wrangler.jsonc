@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+// SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+{
+  "name": "portemone-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-26",
+  "workers_dev": false,
+  "routes": [{ "pattern": "relay.portemone.finnes.dev", "custom_domain": true }],
+  "vars": {
+    "APNS_KEY_ID": "A89867SU88",
+    "APNS_TEAM_ID": "R2FM4VFCCG"
+  },
+  "secrets": { "required": ["APNS_KEY"] }
+}

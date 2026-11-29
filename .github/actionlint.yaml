@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+self-hosted-runner:
+  # Hosted by GitHub, but newer than actionlint's own list.
+  labels: [xcode-27]

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev> -->
+<!-- SPDX-License-Identifier: LicenseRef-All-Rights-Reserved -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>aps-environment</key><string>development</string>
+    <key>com.apple.security.application-groups</key>
+    <array><string>group.dev.finnes.portemone</string></array>
+</dict></plist>

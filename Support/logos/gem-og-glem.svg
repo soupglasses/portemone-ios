@@ -1,0 +1,17 @@
+<!-- SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev> -->
+<!-- SPDX-License-Identifier: LicenseRef-All-Rights-Reserved -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Gem &amp; Glem: an ampersand sign broken in two</title>
+  <clipPath id="top"><path d="M0 0h232v120H0z"/></clipPath>
+  <clipPath id="bottom"><path d="M0 120h232v120H0z"/></clipPath>
+  <mask id="ampersand" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+    <path fill="#FFFFFF" d="M0 0h256v256H0z"/>
+    <path fill="none" stroke="#000000" stroke-width="34" d="M194 206 92 100Q76 80 86 62 98 42 120 46 142 52 138 78 134 96 104 114 66 136 66 166 68 204 110 204 158 204 178 136"/>
+  </mask>
+  <g clip-path="url(#top)">
+    <path fill="#F58A3C" mask="url(#ampersand)" d="M4 4h224v232H4z"/>
+  </g>
+  <g transform="translate(24 16)" clip-path="url(#bottom)">
+    <path fill="#F58A3C" mask="url(#ampersand)" d="M4 4h224v232H4z"/>
+  </g>
+</svg>

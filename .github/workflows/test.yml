@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    container: swift:6.4.3-resolute
+    timeout-minutes: 20
+    env:
+      MISE_DISABLE_TOOLS: swift,github:xtool-org/xtool
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - name: Install the barcode scanner
+        run: apt-get update -qq && apt-get install -qq --no-install-recommends zxing-cpp-tools
+      - name: Let Git read the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Check everything that a push needs
+        run: hk run pre-push --all
+  app:
+    needs: packages
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      MISE_TASK_RUN_AUTO_INSTALL: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          install_args: xcodegen
+      - name: Install the barcode scanner
+        run: brew install zxing-cpp
+      - name: Test the packages
+        run: mise run test-packages
+      - name: Test the app
+        run: mise run test-app
+      - name: Save the test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: build/*.xcresult
+          retention-days: 7
+  testflight:
+    if: github.event_name == 'push'
+    needs: app
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      MISE_TASK_RUN_AUTO_INSTALL: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          install_args: xcodegen
+      - name: Save the App Store Connect API key
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: printenv ASC_KEY > "$RUNNER_TEMP/AuthKey.p8"
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: mise run testflight

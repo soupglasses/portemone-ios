@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+version: 1
+bundleID: dev.finnes.portemone
+product: Portemone
+infoPath: Support/App-Info.plist
+iconPath: Support/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+entitlementsPath: Support/Portemone.entitlements
+extensions:
+  - product: PortemoneWidget
+    bundleID: dev.finnes.portemone.widget
+    infoPath: Support/Widget-Info.plist
+    entitlementsPath: Support/Widget.entitlements

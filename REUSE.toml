@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+version = 1
+
+# A .license file beside a resource would be copied into the app.
+[[annotations]]
+path = [
+    "Core/Tests/Fixtures/*.json",
+    "Sources/Portemone/Resources/*.png",
+    "Support/Assets.xcassets/**",
+    "docs/assets/screenshots/**.png",
+]
+SPDX-FileCopyrightText = "2026 Sofie Finnes <sofie+git@finnes.dev>"
+SPDX-License-Identifier = "LicenseRef-All-Rights-Reserved"
+
+[[annotations]]
+path = "Sources/Portemone/Resources/Apache-2.0.txt"
+SPDX-FileCopyrightText = "The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"

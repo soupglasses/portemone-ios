@@ -1,0 +1,345 @@
+{
+  "cards": [
+    {
+      "background": {
+        "red": 101,
+        "green": 42,
+        "blue": 124
+      },
+      "logo": "AQI=",
+      "format": "EAN_13",
+      "drawnLogo": "Aw==",
+      "expiresAt": 900000000,
+      "value": "5901234123457",
+      "brand": "Brutto",
+      "source": {
+        "issuer": "pass.example",
+        "serialNumber": "12/34"
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "details": "Rewards",
+      "label": "Minus",
+      "fields": [
+        {
+          "value": "Gold",
+          "section": "back",
+          "key": "k",
+          "label": "Level"
+        }
+      ],
+      "isVoided": true,
+      "stores": [
+        {
+          "coordinate": {
+            "longitude": 12.5,
+            "latitude": 55.5
+          },
+          "id": "s",
+          "name": "Centrum",
+          "address": "Main Street 1",
+          "radius": 200
+        }
+      ],
+      "id": "full"
+    },
+    {
+      "id": "NONE",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "NONE",
+      "value": "",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "CODE_128",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "CODE_128",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "QR_CODE",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "QR_CODE",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "PDF_417",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "PDF_417",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "AZTEC",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "AZTEC",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "CODE_39",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "CODE_39",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "CODE_93",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "CODE_93",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "EAN_8",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "EAN_8",
+      "value": "96385074",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "UPC_A",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "UPC_A",
+      "value": "012345678905",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "UPC_E",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "UPC_E",
+      "value": "01234565",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "ITF",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "ITF",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "ITF_14",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "ITF_14",
+      "value": "10012345000017",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "CODABAR",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "CODABAR",
+      "value": "A0012B",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    },
+    {
+      "id": "DATA_MATRIX",
+      "brand": "Brutto",
+      "label": "Minus",
+      "background": {
+        "red": 20,
+        "green": 108,
+        "blue": 100
+      },
+      "foreground": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+      },
+      "format": "DATA_MATRIX",
+      "value": "0012",
+      "stores": [],
+      "isVoided": false,
+      "details": "",
+      "fields": []
+    }
+  ],
+  "version": 1
+}

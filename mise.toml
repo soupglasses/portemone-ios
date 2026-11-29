@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+[tools]
+xcodegen = { version = "2.48.0", os = ["macos"] }
+hk = "2.13.0"
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
+swiftformat = "0.64.7"
+uv = "0.12.17"
+"pypi:reuse" = { version = "6.2.0", extras = "charset-normalizer" }
+"npm:wrangler" = "4.168.0"
+
+# The libraries that the task setup-arch links are missing on Arch Linux.
+[tools.swift]
+version = "6.4"
+os = ["linux"]
+install_env = { LD_LIBRARY_PATH = "{{config_root}}/.swift-compat" }
+postinstall = """
+if [ -d '{{config_root}}/.swift-compat' ]; then
+  cp -P '{{config_root}}'/.swift-compat/* "$MISE_TOOL_INSTALL_PATH/usr/lib/swift/linux/"
+fi
+"""
+
+[tools."github:xtool-org/xtool"]
+version = "latest"
+os = ["linux"]
+asset_pattern = 'xtool-{{ arch(x64="x86_64", arm64="aarch64") }}.AppImage'
+format = "raw"
+bin = "xtool"
+
+[tasks.setup-arch]
+description = "Link the libraries that Swift needs on Arch Linux, before it is installed"
+run = """
+mkdir -p .swift-compat
+for library in ncurses form panel; do
+  ln -sf "/usr/lib/lib${library}w.so.6" ".swift-compat/lib$library.so.6"
+done
+"""
+
+[tasks.test-packages]
+description = "Test the packages"
+run = ["swift test --package-path LogoRenderer", "swift test --package-path Core"]
+
+[tasks.project]
+description = "Generate the Xcode project, on a Mac"
+run = "xcodegen generate"
+
+[tasks.build]
+description = "Build the app, with Xcode or xtool"
+run = """
+{% if os() == "macos" %}
+xcodegen generate
+xcodebuild build -project Portemone.xcodeproj -scheme Portemone \\
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData \\
+  CODE_SIGN_IDENTITY=-
+{% else %}
+xtool dev build
+{% endif %}
+"""
+
+[tasks.install]
+description = "Build and install the app, in the simulator with Xcode or on an iPhone with xtool"
+run = """
+{% if os() == "macos" %}
+set -e
+mise run build
+device=$(mise run --quiet simulator)
+xcrun simctl install "$device" build/DerivedData/Build/Products/Debug-iphonesimulator/Portemone.app
+xcrun simctl launch "$device" dev.finnes.portemone
+{% else %}
+xtool dev
+{% endif %}
+"""
+
+[tasks.testflight]
+description = "Archive the app and upload it to TestFlight, on a Mac"
+run = """
+{% if os() == "macos" %}
+#!/usr/bin/env bash
+set -euo pipefail
+xcodegen generate
+# Xcode creates the certificate and the profiles with the App Store Connect API key.
+signing=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH"
+  -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+xcodebuild archive -project Portemone.xcodeproj -scheme Portemone \\
+  -destination 'generic/platform=iOS' -archivePath build/Portemone.xcarchive \\
+  -derivedDataPath build/DerivedData "${signing[@]}" \\
+  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+xcodebuild -exportArchive -archivePath build/Portemone.xcarchive \\
+  -exportOptionsPlist Support/ExportOptions.plist -exportPath build/export "${signing[@]}"
+{% else %}
+echo 'Uploading to TestFlight needs a Mac with Xcode.' >&2
+exit 1
+{% endif %}
+"""
+
+[tasks.test-app]
+description = "Test the app in the simulator, on a Mac"
+run = "mise run ui-tests -skip-testing:PortemoneUITests/ReadmeScreenshotTests"
+
+[tasks.update-screenshots]
+description = "Take the README's screenshots in the simulator, on a Mac"
+run = [
+  "mise run ui-tests -only-testing:PortemoneUITests/ReadmeScreenshotTests",
+  "scripts/export-readme-screenshots.sh",
+]
+
+[tasks.ui-tests]
+hide = true
+run = """
+{% if os() == "macos" %}
+#!/usr/bin/env bash
+set -euo pipefail
+xcodegen generate
+device=$(mise run --quiet simulator)
+xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
+xcodebuild test -project Portemone.xcodeproj -scheme Portemone \\
+  -destination "platform=iOS Simulator,id=$device" \\
+  -derivedDataPath build/DerivedData \\
+  -resultBundlePath "build/Portemone-$(date +%Y%m%d-%H%M%S).xcresult" \\
+  CODE_SIGN_IDENTITY=- "$@"
+{% else %}
+echo 'The UI tests need a Mac with Xcode.' >&2
+exit 1
+{% endif %}
+"""
+
+# Starts the newest iPhone Pro simulator, and prints its identifier.
+[tasks.simulator]
+hide = true
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+device=$(xcrun simctl list devices available --json | jq -er '
+  [.devices | to_entries[] | select(.key | contains(".iOS-"))
+    | {version: [.key | scan("[0-9]+") | tonumber], device: .value[]}
+    | select(.device.name | test("^iPhone [0-9]+ Pro$"))]
+  | max_by(.version).device.udid')
+xcrun simctl bootstatus "$device" -b >&2
+echo "$device"
+"""

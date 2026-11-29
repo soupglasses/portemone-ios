@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+# SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+.bsp/
+.build/
+.swiftpm/
+*.xcodeproj/
+build/
+xtool/
+.wrangler/
+.dev.vars
+core.[0-9]*
+*.ipa
+.DS_Store
+mise.local.toml
+.swift-compat/
+Support/logos/local/

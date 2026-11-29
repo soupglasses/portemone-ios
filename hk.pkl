@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+// SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["swift-format"] {
+    glob = "**/*.swift"
+    check = "swift format lint --strict {{files}}"
+    fix = "swift format -i {{files}}"
+  }
+  // Only in tests, and named by SwiftFormat, which is not the formatter here.
+  ["test-names"] {
+    glob = List("Core/Tests/**/*.swift", "LogoRenderer/Tests/**/*.swift")
+    depends = "swift-format"
+    check = "swiftformat --lint --swift-version 6.2 --rules swiftTestingTestCaseNames,redundantSwiftTestingSuite {{files}}"
+    fix = "swiftformat --swift-version 6.2 --rules swiftTestingTestCaseNames,redundantSwiftTestingSuite {{files}}"
+  }
+  ["reuse"] {
+    check = "reuse lint"
+  }
+  ["actionlint"] = Builtins.actionlint
+  ["shellcheck"] = Builtins.shellcheck
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["pre-push"] {
+    steps {
+      ...linters
+      ["test-packages"] {
+        check = "mise run test-packages"
+      }
+    }
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}

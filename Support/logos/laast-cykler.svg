@@ -1,0 +1,8 @@
+<!-- SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev> -->
+<!-- SPDX-License-Identifier: LicenseRef-All-Rights-Reserved -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Låst Cykler: a wheel that is a padlock, with the letter L</title>
+  <path fill="none" stroke="#0B4F47" stroke-width="32" d="M78 140V72a50 50 0 0 1 100 0v68"/>
+  <circle cx="128" cy="164" r="90" fill="#0B4F47"/>
+  <path fill="#FFC93C" d="M98 112h40v72h34v36H98z"/>
+</svg>

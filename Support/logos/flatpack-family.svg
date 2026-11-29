@@ -1,0 +1,10 @@
+<!-- SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev> -->
+<!-- SPDX-License-Identifier: LicenseRef-All-Rights-Reserved -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Flatpack: a store sign mounted askew</title>
+  <path fill="#00287A" d="M2 44h252v168H2z"/>
+  <g transform="rotate(-9 128 128)">
+    <ellipse cx="128" cy="128" rx="110" ry="66" fill="#FFFFFF"/>
+    <path fill="#D3122E" d="M100 80h72v28h-38v10h30v26h-30v32h-34z"/>
+  </g>
+</svg>

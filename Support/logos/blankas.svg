@@ -1,0 +1,7 @@
+<!-- SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev> -->
+<!-- SPDX-License-Identifier: LicenseRef-All-Rights-Reserved -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Blankas: a lowercase b whose bowl is a gleam</title>
+  <path fill="#C2185B" d="M30 4h64v84h44a82 82 0 0 1 0 164H30z"/>
+  <path fill="#F4B3C6" d="M132 104q9 57 66 66-57 9-66 66-9-57-66-66 57-9 66-66z"/>
+</svg>
