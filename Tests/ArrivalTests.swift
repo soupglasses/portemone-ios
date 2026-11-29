@@ -27,37 +27,31 @@ final class ArrivalTests: XCTestCase {
     XCUIDevice.shared.location = nil
   }
 
-  func testACardIsNearbyOnlyWhileAtItsStore() {
+  func testACardAndItsNotificationStayOnlyWhileAtTheStore() {
     turnOnAutomaticCards()
     XCTAssertFalse(nearbyCard.exists)
-    move(from: away, to: store)
-    XCTAssertTrue(nearbyCard.waitForExistence(timeout: arrivalTimeout))
+    XCTAssertTrue(look(at: store) { nearbyCard.exists })
     XCTAssertTrue(app.staticTexts["Brutto, Centrum"].exists)
-    move(from: store, to: away)
-    XCTAssertTrue(nearbyCard.waitForNonExistence(timeout: arrivalTimeout))
+    springboard.openNotificationCenter()
+    // Earlier notifications can be below the ones that are new.
+    if !notification.waitForExistence(timeout: 10) { springboard.swipeUp() }
+    XCTAssertTrue(notification.waitForExistence(timeout: 10))
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    XCTAssertTrue(look(at: away) { !nearbyCard.exists })
+    springboard.openNotificationCenter()
+    XCTAssertTrue(notification.waitForNonExistence(timeout: 10))
   }
 
-  func testTheNotificationStaysOnlyWhileAtTheStore() {
+  func testTheNotificationStaysOnlyWhileAtTheStoreWithTheAppClosed() {
     turnOnAutomaticCards()
     XCUIDevice.shared.press(.home)
     springboard.openNotificationCenter()
     XCTAssertFalse(notification.exists)
     move(from: away, to: store)
-    XCTAssertTrue(notification.waitForExistence(timeout: arrivalTimeout))
+    XCTAssertTrue(stay(at: store, for: arrivalTimeout) { notification.exists })
     move(from: store, to: away)
-    XCTAssertTrue(notification.waitForNonExistence(timeout: arrivalTimeout))
-  }
-
-  func testArrivingWithTheAppOpenLeavesANotification() {
-    turnOnAutomaticCards()
-    move(from: away, to: store)
-    XCTAssertTrue(nearbyCard.waitForExistence(timeout: arrivalTimeout))
-    springboard.openNotificationCenter()
-    // Earlier notifications can be below the ones that are new.
-    if !notification.waitForExistence(timeout: 10) { springboard.swipeUp() }
-    XCTAssertTrue(notification.waitForExistence(timeout: 10))
-    move(from: store, to: away)
-    XCTAssertTrue(notification.waitForNonExistence(timeout: arrivalTimeout))
+    XCTAssertTrue(stay(at: away, for: arrivalTimeout) { !notification.exists })
   }
 
   func testTurningOnAtAStoreLeavesANotification() {
@@ -66,7 +60,7 @@ final class ArrivalTests: XCTestCase {
     // The demo starts with it off again, and the permissions stay.
     app.terminate()
     app.launch()
-    XCTAssertTrue(nearbyCard.waitForExistence(timeout: arrivalTimeout))
+    XCTAssertTrue(look(at: store) { nearbyCard.exists })
     tapAutomaticCards()
     springboard.openNotificationCenter()
     if !notification.waitForExistence(timeout: 10) { springboard.swipeUp() }
@@ -127,6 +121,33 @@ final class ArrivalTests: XCTestCase {
           longitude: start.longitude + (end.longitude - start.longitude) * share))
       RunLoop.current.run(until: .now + 1)
     }
+  }
+
+  /// Pulls the wallet down, which locates the phone again. An arrival with the app open does not
+  /// wait for a geofence.
+  private func look(at coordinate: CLLocationCoordinate2D, until isDone: () -> Bool) -> Bool {
+    for _ in 0..<4 {
+      place(at: coordinate)
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        .press(
+          forDuration: 0.1,
+          thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+      if stay(at: coordinate, for: 20, until: isDone) { return true }
+    }
+    return false
+  }
+
+  /// Reports the place again and again, as the simulator only looks at where it is when told.
+  private func stay(
+    at coordinate: CLLocationCoordinate2D, for timeout: TimeInterval, until isDone: () -> Bool
+  ) -> Bool {
+    let deadline = Date.now + timeout
+    while Date.now < deadline {
+      if isDone() { return true }
+      place(at: coordinate)
+      RunLoop.current.run(until: .now + 1)
+    }
+    return isDone()
   }
 
   private func place(at coordinate: CLLocationCoordinate2D) {
