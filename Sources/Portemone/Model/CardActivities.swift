@@ -22,7 +22,7 @@ struct CardActivities {
     if !exists {
       do {
         _ = try Activity.request(attributes: CardActivity(cardID: card.id), content: content)
-        let logo = content.state.face.logo.map { "a logo of \($0.count) bytes" } ?? "no logo"
+        let logo = content.state.face?.logo.map { "a logo of \($0.count) bytes" } ?? "no logo"
         Diagnostics.record("Live Activity started with \(logo)")
       } catch {
         Diagnostics.record("Live Activity failed: \(error)")

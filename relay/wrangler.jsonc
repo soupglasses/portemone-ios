@@ -5,6 +5,13 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-26",
   "workers_dev": false,
+  // The logs that Cloudflare writes by itself describe the request, and its traces hold the
+  // address of the request to Apple, which ends in the iPhone's token.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
   "routes": [{ "pattern": "relay.portemone.finnes.dev", "custom_domain": true }],
   "vars": {
     "APNS_KEY_ID": "A89867SU88",

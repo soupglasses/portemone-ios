@@ -13,13 +13,13 @@ struct PortemoneWidgets: WidgetBundle {
 struct CardLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: CardActivity.self) { context in
-      let face = context.state.face
+      let face = context.attributes.face(of: context.state)
       CardFace(face)
         .activityBackgroundTint(Color(face.background))
         .activitySystemActionForegroundColor(Color(face.foreground))
         .widgetURL(CardLink.url(for: context.attributes.cardID))
     } dynamicIsland: { context in
-      let face = context.state.face
+      let face = context.attributes.face(of: context.state)
       return DynamicIsland {
         DynamicIslandExpandedRegion(.trailing) {
           if face.format.isSquare {

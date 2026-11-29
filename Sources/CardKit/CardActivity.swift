@@ -8,25 +8,17 @@ import UIKit
 
 public struct CardActivity: ActivityAttributes {
   public struct ContentState: Codable, Hashable, Sendable {
-    /// With a small logo, or with none when the logo is in a file.
-    fileprivate var content: FaceContent
+    /// With a small logo, or with none when the logo is in a file. A push starts a Live Activity
+    /// without its card.
+    fileprivate var content: FaceContent?
     /// The logo's file in the folder that the app shares with its widget. Every logo has its own
     /// name, so that a new one draws the card again.
     fileprivate var logoFile: String?
-    /// The file of the card to draw instead, in the folder that the app shares with its widget. A
-    /// push starts a Live Activity without its card.
-    fileprivate var pushedFile: String?
 
-    public var face: FaceContent {
-      if let pushedFile, let pushed = CardActivity.pushed,
-        let data = try? Data(contentsOf: pushed.appending(path: pushedFile)),
-        let state = try? JSONDecoder().decode(ContentState.self, from: data)
-      {
-        return state.face
-      }
+    public var face: FaceContent? {
       guard let logoFile, let logos = CardActivity.logos else { return content }
       var face = content
-      face.logo = try? Data(contentsOf: logos.appending(path: logoFile))
+      face?.logo = try? Data(contentsOf: logos.appending(path: logoFile))
       return face
     }
   }
@@ -40,6 +32,20 @@ public struct CardActivity: ActivityAttributes {
   public let cardID: Card.ID
 
   public init(cardID: Card.ID) { self.cardID = cardID }
+
+  /// What to draw. A Live Activity that a push started has its card in the file that the app
+  /// saved under its name, until the app fills it in.
+  public func face(of state: ContentState) -> FaceContent {
+    if let face = state.face { return face }
+    // Whoever sends a push chooses the name, which must not lead to any other file.
+    if UUID(uuidString: cardID) != nil, let pushed = Self.pushed,
+      let data = try? Data(contentsOf: pushed.appending(path: "\(cardID).json")),
+      let face = try? JSONDecoder().decode(ContentState.self, from: data).face
+    {
+      return face
+    }
+    return FaceContent(card: Card(id: cardID, format: .none), logo: nil)
+  }
 
   /// The card, with its logo saved where the widget reads it. A build that is signed without the
   /// app group has no such place, and sends the largest logo that ActivityKit's limit leaves room
@@ -63,24 +69,21 @@ public struct CardActivity: ActivityAttributes {
   /// A push must not carry the card, and iOS does not always let the app fill it in afterwards. So
   /// the card is saved where the widget reads it, under a name that says nothing. A build that is
   /// signed without the app group has no such place.
-  public static func placeholder(for card: Card, logo: Data?, named name: String) throws
-    -> ContentState
-  {
-    var placeholder = ContentState(
-      content: FaceContent(card: Card(id: name, format: .none), logo: nil))
-    guard let pushed else { return placeholder }
-    let file = "\(name).json"
+  public static func save(_ card: Card, logo: Data?, pushedAs name: String) {
+    guard let pushed else { return }
     let files = FileManager.default
+    let shown = Set(Activity<CardActivity>.activities.map { "\($0.attributes.cardID).json" })
+    for old in (try? files.contentsOfDirectory(atPath: pushed.path(percentEncoded: false))) ?? []
+    where !shown.contains(old) {
+      try? files.removeItem(at: pushed.appending(path: old))
+    }
     do {
-      try? files.removeItem(at: pushed)
       try files.createDirectory(at: pushed, withIntermediateDirectories: true)
       // The Lock Screen draws the card while the iPhone is locked.
       try JSONEncoder().encode(content(for: card, logo: logo)).write(
-        to: pushed.appending(path: file),
+        to: pushed.appending(path: "\(name).json"),
         options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-      placeholder.pushedFile = file
     } catch {}
-    return placeholder
   }
 
   private static var logos: URL? { container?.appending(path: "Logos") }

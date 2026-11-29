@@ -109,7 +109,9 @@ They use xtool and the connected iPhone on Linux, and Xcode and the simulator on
 
 iOS only lets an app start a Live Activity while it is open. When a store is reached with the app
 closed, the app asks the relay to have Apple start it with a push. The relay signs the request with
-the APNs key and keeps nothing. Without a relay, the app only shows the notification.
+the APNs key, and refuses any push but one that starts an empty Live Activity. Its log says how
+each push went, and nothing about the iPhone that asked. Without a relay, the app only shows the
+notification.
 
 Pushes need the Apple Developer Program. Create an APNs key under **Certificates, Identifiers &
 Profiles > Keys**, and enter its key ID and your team ID as `APNS_KEY_ID` and `APNS_TEAM_ID` in

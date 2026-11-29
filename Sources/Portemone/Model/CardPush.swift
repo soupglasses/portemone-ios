@@ -28,17 +28,29 @@ struct CardPush {
         case attributesType = "attributes-type"
       }
 
+      /// The iPhone translates the text, so the push does not say which language it reads.
       struct Alert: Encodable {
-        let title: String
-        let body: String
+        struct Text: Encodable {
+          enum CodingKeys: String, CodingKey {
+            case key = "loc-key"
+          }
+
+          let key: String
+        }
+
+        let title = Text(key: "Your card is ready")
+        let body = Text(key: "Tap to show it")
       }
+
+      /// Has nothing that could hold a card.
+      struct State: Encodable {}
 
       let timestamp: Int
       let event = "start"
-      let state: CardActivity.ContentState
+      let state = State()
       let attributesType = String(describing: CardActivity.self)
       let attributes: CardActivity
-      let alert: Alert
+      let alert = Alert()
     }
 
     let aps: APS
@@ -76,19 +88,17 @@ struct CardPush {
     var cards = defaults.dictionary(forKey: Self.cardsKey)?.filter { shown.contains($0.key) } ?? [:]
     cards[name] = card.id
     defaults.set(cards, forKey: Self.cardsKey)
+    CardActivity.save(card, logo: card.drawnLogo ?? card.logo, pushedAs: name)
     do {
       let payload = Payload(
         aps: .init(
-          timestamp: Int(Date.now.timeIntervalSince1970),
-          state: try CardActivity.placeholder(
-            for: card, logo: card.drawnLogo ?? card.logo, named: name),
-          attributes: CardActivity(cardID: name),
-          alert: .init(
-            title: String(localized: "Your card is ready"),
-            body: String(localized: "Tap to show it"))))
+          timestamp: Int(Date.now.timeIntervalSince1970), attributes: CardActivity(cardID: name)))
       var request = URLRequest(url: relay, timeoutInterval: 10)
       request.httpMethod = "POST"
       request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+      // The defaults name the app's build, the version of iOS and the person's languages.
+      request.setValue("Portemone", forHTTPHeaderField: "User-Agent")
+      request.setValue("en", forHTTPHeaderField: "Accept-Language")
       request.httpBody = try JSONEncoder().encode(
         Request(token: token, topic: topic, payload: payload))
       let (_, response) = try await URLSession.shared.data(for: request)
