@@ -127,7 +127,7 @@ Enter the address that `wrangler deploy` prints as `RelayURL` in `Support/App-In
 
 ## TestFlight
 
-Every push to `main` that passes the tests is uploaded to TestFlight, with the number of the
+Run the TestFlight workflow on GitHub to upload a branch to TestFlight, with the number of the
 workflow run as its build number. `MARKETING_VERSION` in `project.yml` is its version.
 
 Set this up once:
