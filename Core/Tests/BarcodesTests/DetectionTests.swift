@@ -18,7 +18,8 @@
         format == .upcA
         ? ScannedCode(format: .ean13, value: "0" + sample)
         : ScannedCode(format: format, value: sample)
-      #expect(try detect(format.symbol(for: sample)) == [expected])
+      let detected = try detect(format.symbol(for: sample))
+      #expect(detected == [expected])
     }
   }
 
