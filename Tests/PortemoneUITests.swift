@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
 // SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+import CoreML
 import Vision
 import XCTest
 
@@ -123,6 +124,11 @@ final class PortemoneUITests: XCTestCase {
     var last: [String] = []
     for _ in 0..<10 {
       let request = VNDetectBarcodesRequest()
+      // A simulator on a virtual Mac, as GitHub's, only runs Vision on the processor.
+      let processor = try request.supportedComputeStageDevices[.main]?.first {
+        if case .cpu = $0 { true } else { false }
+      }
+      if let processor { request.setComputeDevice(processor, for: .main) }
       let screenshot = XCUIScreen.main.screenshot().pngRepresentation
       try VNImageRequestHandler(data: screenshot).perform([request])
       let codes = (request.results ?? []).compactMap(\.payloadStringValue)
