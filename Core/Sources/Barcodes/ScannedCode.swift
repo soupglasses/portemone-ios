@@ -30,7 +30,9 @@
       guard let format = Self.formats[observation.symbology],
         let value = observation.payloadStringValue
       else { return nil }
-      self.init(format: format, value: value)
+      // Vision reads an ITF-14 as the plain ITF with the same bars.
+      let isITF14 = format == .itf && (try? BarcodeFormat.itf14.validate(value)) != nil
+      self.init(format: isITF14 ? .itf14 : format, value: value)
     }
   }
 #endif
