@@ -22,39 +22,40 @@ final class ArrivalTests: XCTestCase {
   }
 
   override func tearDown() async throws {
+    attachScreenIfFailed()
     XCUIDevice.shared.press(.home)
     app.terminate()
     XCUIDevice.shared.location = nil
   }
 
-  func testACardAndItsNotificationStayOnlyWhileAtTheStore() {
+  func testACardIsNearbyAndOnTheLockScreenOnlyWhileAtTheStore() {
     turnOnAutomaticCards()
     XCTAssertFalse(nearbyCard.exists)
     XCTAssertTrue(look(at: store) { nearbyCard.exists })
     XCTAssertTrue(app.staticTexts["Brutto, Centrum"].exists)
     springboard.openNotificationCenter()
     // Earlier notifications can be below the ones that are new.
-    if !notification.waitForExistence(timeout: 10) { springboard.swipeUp() }
-    XCTAssertTrue(notification.waitForExistence(timeout: 10))
+    if !lockScreenCard.waitForExistence(timeout: 10) { springboard.swipeUp() }
+    XCTAssertTrue(lockScreenCard.waitForExistence(timeout: 10))
     XCUIDevice.shared.press(.home)
     app.activate()
     XCTAssertTrue(look(at: away) { !nearbyCard.exists })
     springboard.openNotificationCenter()
-    XCTAssertTrue(notification.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(lockScreenCard.waitForNonExistence(timeout: 10))
   }
 
-  func testTheNotificationStaysOnlyWhileAtTheStoreWithTheAppClosed() {
+  func testTheCardIsOnTheLockScreenOnlyWhileAtTheStoreWithTheAppClosed() {
     turnOnAutomaticCards()
     XCUIDevice.shared.press(.home)
     springboard.openNotificationCenter()
-    XCTAssertFalse(notification.exists)
+    XCTAssertFalse(lockScreenCard.exists)
     move(from: away, to: store)
-    XCTAssertTrue(stay(at: store, for: arrivalTimeout) { notification.exists })
+    XCTAssertTrue(stay(at: store, for: arrivalTimeout) { lockScreenCard.exists })
     move(from: store, to: away)
-    XCTAssertTrue(stay(at: away, for: arrivalTimeout) { !notification.exists })
+    XCTAssertTrue(stay(at: away, for: arrivalTimeout) { !lockScreenCard.exists })
   }
 
-  func testTurningOnAtAStoreLeavesANotification() {
+  func testTurningOnAtAStorePutsTheCardOnTheLockScreen() {
     turnOnAutomaticCards()
     place(at: store)
     // The demo starts with it off again, and the permissions stay.
@@ -63,15 +64,16 @@ final class ArrivalTests: XCTestCase {
     XCTAssertTrue(look(at: store) { nearbyCard.exists })
     tapAutomaticCards()
     springboard.openNotificationCenter()
-    if !notification.waitForExistence(timeout: 10) { springboard.swipeUp() }
-    XCTAssertTrue(notification.waitForExistence(timeout: 10))
+    if !lockScreenCard.waitForExistence(timeout: 10) { springboard.swipeUp() }
+    XCTAssertTrue(lockScreenCard.waitForExistence(timeout: 10))
   }
 
   private var nearbyCard: XCUIElement { app.buttons["nearbyCard"].firstMatch }
 
-  private var notification: XCUIElement {
+  /// The card's Live Activity where the app could start one, and its notification otherwise.
+  private var lockScreenCard: XCUIElement {
     springboard.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS %@", "Tap to show your card at Brutto, Centrum")
+      NSPredicate(format: "label CONTAINS %@", "Brutto Minus")
     ).firstMatch
   }
 

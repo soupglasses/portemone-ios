@@ -15,3 +15,13 @@ extension XCUIApplication {
         thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
   }
 }
+
+extension XCTestCase {
+  /// Keeps what the screen showed, which the result of a failed test is otherwise saved without.
+  @MainActor func attachScreenIfFailed() {
+    guard let testRun, !testRun.hasSucceeded else { return }
+    let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+}
