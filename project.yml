@@ -42,6 +42,12 @@ targets:
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     dependencies:
       - target: CardKit
+      - package: Core
+        product: Barcodes
+      - package: Core
+        product: Cards
+      - package: Core
+        product: Geofencing
       - target: PortemoneWidget
         embed: true
   PortemoneWidget:
