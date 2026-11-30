@@ -10,6 +10,7 @@ uv = "0.12.17"
 "pypi:reuse" = { version = "6.2.0", extras = "charset-normalizer" }
 "npm:wrangler" = "4.168.0"
 "gem:fastlane" = { version = "2.242.0", os = ["macos"] }
+git-cliff = "2.14.2"
 
 # The libraries that the task setup-arch links are missing on Arch Linux.
 [tools.swift]
@@ -95,6 +96,15 @@ xcodebuild -exportArchive -archivePath build/Portemone.xcarchive \\
 echo 'Uploading to TestFlight needs a Mac with Xcode.' >&2
 exit 1
 {% endif %}
+"""
+
+[tasks.release]
+description = "Tag the next version and push it, which uploads it to TestFlight"
+run = """
+set -e
+version=$(git cliff --bumped-version)
+git tag --annotate "$version"
+git push origin "$version"
 """
 
 [tasks.test-app]

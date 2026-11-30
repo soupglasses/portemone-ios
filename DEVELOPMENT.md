@@ -135,9 +135,11 @@ external testers once it is approved. The tag's message opens the release's note
 TestFlight shows the testers under "What to Test", so write it for them:
 
 ```sh
-git tag 0.1.1 -m "Cards now sort by distance. Try it with two stores saved."
-git push origin 0.1.1
+mise run release
 ```
+
+It takes the next version from the commits since the last tag, where a `feat` starts a new minor
+version, and opens your editor for the message.
 
 This needs the following once:
 
