@@ -149,10 +149,6 @@ xcodebuild build-for-testing "${build[@]}" -destination 'generic/platform=iOS Si
   ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO
 device=$(mise run --quiet simulator)
 xcrun simctl bootstatus "$device" -b
-# The runner's log daemon takes much of a CI runner's few cores.
-if [ -n "${CI:-}" ]; then
-  sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.diagnosticd.plist
-fi
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
 xcodebuild test-without-building "${build[@]}" -destination "platform=iOS Simulator,id=$device" \\
   -resultBundlePath "build/Portemone-$(date +%Y%m%d-%H%M%S).xcresult" \\
