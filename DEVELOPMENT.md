@@ -130,7 +130,16 @@ Enter the address that `wrangler deploy` prints as `RelayURL` in `Support/App-In
 ## TestFlight
 
 Pushing a tag that is a version, such as `0.1.1`, uploads that version to TestFlight and publishes
-it as a release on GitHub. Uploading needs this once:
+it as a release on GitHub. It then submits the build for beta review, and Apple offers it to the
+external testers once it is approved. The tag's message opens the release's notes and is what
+TestFlight shows the testers under "What to Test", so write it for them:
+
+```sh
+git tag 0.1.1 -m "Cards now sort by distance. Try it with two stores saved."
+git push origin 0.1.1
+```
+
+This needs the following once:
 
 - Register the app group `group.dev.finnes.portemone` and the identifiers `dev.finnes.portemone`
   and `dev.finnes.portemone.widget` under **Certificates, Identifiers & Profiles**. Both identifiers
@@ -140,6 +149,8 @@ it as a release on GitHub. Uploading needs this once:
   Integrations**, which Xcode needs to create the certificate that it signs with.
 - Save the key, its key ID, its issuer ID and your team ID as the repository secrets and the
   variable that the TestFlight workflow reads.
+- Create a group under **TestFlight > External Testing** in App Store Connect, fill in **Test
+  Information**, and save the group's name as the repository variable `TESTFLIGHT_GROUP`.
 
 An upload from a Mac needs a `BUILD_NUMBER` that is higher than the last upload's.
 

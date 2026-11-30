@@ -10,14 +10,14 @@ permissions:
 jobs:
   testflight:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       MISE_TASK_RUN_AUTO_INSTALL: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
-          install_args: xcodegen
+          install_args: xcodegen gem:fastlane
       - name: Save the App Store Connect API key
         env:
           ASC_KEY: ${{ secrets.ASC_KEY }}
@@ -34,4 +34,26 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        run: |
+          # Without the signature that the whole message ends in.
+          git tag --list "$GITHUB_REF_NAME" --format='%(contents:subject)%0a%0a%(contents:body)' \
+            > "$RUNNER_TEMP/notes.txt"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --notes "$(< "$RUNNER_TEMP/notes.txt")"
+      - name: Send the build to the external testers
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          LC_ALL: en_US.UTF-8
+          LANG: en_US.UTF-8
+        run: |
+          jq -n --arg key_id "$ASC_KEY_ID" --arg issuer_id "$ASC_ISSUER_ID" \
+            --rawfile key "$RUNNER_TEMP/AuthKey.p8" '$ARGS.named' > "$RUNNER_TEMP/api-key.json"
+          # Waits until Apple has processed the upload, then submits the build for beta review.
+          fastlane pilot distribute --api_key_path "$RUNNER_TEMP/api-key.json" \
+            --app_identifier dev.finnes.portemone \
+            --app_version "$GITHUB_REF_NAME" --build_number "$BUILD_NUMBER" \
+            --distribute_external true --groups "$TESTFLIGHT_GROUP" \
+            --changelog "$(< "$RUNNER_TEMP/notes.txt")"

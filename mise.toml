@@ -9,6 +9,7 @@ swiftformat = "0.64.7"
 uv = "0.12.17"
 "pypi:reuse" = { version = "6.2.0", extras = "charset-normalizer" }
 "npm:wrangler" = "4.168.0"
+"gem:fastlane" = { version = "2.242.0", os = ["macos"] }
 
 # The libraries that the task setup-arch links are missing on Arch Linux.
 [tools.swift]
