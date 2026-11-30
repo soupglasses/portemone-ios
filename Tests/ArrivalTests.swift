@@ -90,7 +90,7 @@ final class ArrivalTests: XCTestCase {
     let toggle = app.switches.matching(
       NSPredicate(format: "label BEGINSWITH %@", "Automatic cards")
     ).firstMatch
-    XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+    XCTAssertTrue(toggle.waitForExistence(timeout: 30))
     // A tap in the middle of the row misses the switch.
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     return toggle

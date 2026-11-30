@@ -121,6 +121,8 @@ final class PortemoneUITests: XCTestCase {
     let field = app.textFields[field]
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     field.tap()
+    // A simulator that has just started can miss the tap.
+    if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
     field.typeText(text)
   }
 
