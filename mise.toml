@@ -65,6 +65,7 @@ run = """
 set -e
 mise run build
 device=$(mise run --quiet simulator)
+xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" build/DerivedData/Build/Products/Debug-iphonesimulator/Portemone.app
 xcrun simctl launch "$device" dev.finnes.portemone
 {% else %}
@@ -117,8 +118,14 @@ run = """
 set -euo pipefail
 xcodegen generate
 device=$(mise run --quiet simulator)
+# A simulator takes minutes to start for the first time, which the build does not wait for.
+xcrun simctl bootstatus "$device" -b &
+xcodebuild build-for-testing -project Portemone.xcodeproj -scheme Portemone \\
+  -destination "platform=iOS Simulator,id=$device" \\
+  -derivedDataPath build/DerivedData CODE_SIGN_IDENTITY=-
+wait
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
-xcodebuild test -project Portemone.xcodeproj -scheme Portemone \\
+xcodebuild test-without-building -project Portemone.xcodeproj -scheme Portemone \\
   -destination "platform=iOS Simulator,id=$device" \\
   -derivedDataPath build/DerivedData \\
   -resultBundlePath "build/Portemone-$(date +%Y%m%d-%H%M%S).xcresult" \\
@@ -129,7 +136,7 @@ exit 1
 {% endif %}
 """
 
-# Starts the newest iPhone Pro simulator, and prints its identifier.
+# Prints the identifier of the newest iPhone Pro simulator.
 [tasks.simulator]
 hide = true
 run = """
@@ -140,6 +147,5 @@ device=$(xcrun simctl list devices available --json | jq -er '
     | {version: [.key | scan("[0-9]+") | tonumber], device: .value[]}
     | select(.device.name | test("^iPhone [0-9]+ Pro$"))]
   | max_by(.version).device.udid')
-xcrun simctl bootstatus "$device" -b >&2
 echo "$device"
 """
