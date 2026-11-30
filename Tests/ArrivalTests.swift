@@ -102,7 +102,8 @@ final class ArrivalTests: XCTestCase {
     let location = springboard.buttons["Allow While Using App"]
     // Notifications are only asked about once for all tests, as that cannot be reset.
     let notifications = springboard.buttons["Allow"]
-    for _ in 0..<30 where !notifications.exists && !location.exists {
+    // A simulator that has just started takes minutes to ask the first time.
+    for _ in 0..<180 where !notifications.exists && !location.exists {
       RunLoop.current.run(until: .now + 1)
     }
     if notifications.exists { notifications.tap() }
