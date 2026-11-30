@@ -20,7 +20,7 @@ import shutil
 import sys
 
 source, target = map(pathlib.Path, sys.argv[1:])
-names = {view: target / f"{view}.png" for view in ("wallet", "card", "lock-screen")}
+names = {view: target / f"{view}.png" for view in ("wallet",)}
 missing = set(names)
 target.mkdir(parents=True, exist_ok=True)
 for test in json.loads((source / "manifest.json").read_text()):

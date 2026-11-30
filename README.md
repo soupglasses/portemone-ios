@@ -16,8 +16,6 @@ nearby-card notifications. Requires iOS 26+.
 
 <p align="center">
   <img src="docs/assets/screenshots/wallet.png" width="240" alt="Wallet with fictional membership cards, and the nearby one's code ready to scan">
-  <img src="docs/assets/screenshots/card.png" width="240" alt="Brutto Minus card with its QR code">
-  <img src="docs/assets/screenshots/lock-screen.png" width="240" alt="Brutto Minus Live Activity with a scannable QR code">
 </p>
 
 ## Install
