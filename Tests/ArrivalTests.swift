@@ -44,7 +44,11 @@ final class ArrivalTests: XCTestCase {
     XCTAssertTrue(lockScreenCard.waitForNonExistence(timeout: 10))
   }
 
-  func testTheCardIsOnTheLockScreenOnlyWhileAtTheStoreWithTheAppClosed() {
+  func testTheCardIsOnTheLockScreenOnlyWhileAtTheStoreWithTheAppClosed() throws {
+    // https://github.com/soupglasses/portemone-ios/issues/1
+    try XCTSkipIf(
+      ProcessInfo.processInfo.environment["CI"] != nil,
+      "A simulator on GitHub reports no geofence to a closed app.")
     turnOnAutomaticCards()
     XCUIDevice.shared.press(.home)
     springboard.openNotificationCenter()
