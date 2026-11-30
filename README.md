@@ -14,34 +14,11 @@ SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
 An iPhone wallet for loyalty cards, with PKPass import, scannable codes, Live Activities and
 nearby-card notifications. Requires iOS 26+.
 
-<table>
-  <tr>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dark/wallet.png">
-        <img src="docs/assets/screenshots/light/wallet.png" width="240" alt="Wallet with fictional membership cards, and the nearby one's code ready to scan">
-      </picture>
-    </td>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dark/card.png">
-        <img src="docs/assets/screenshots/light/card.png" width="240" alt="Brutto Minus card with its QR code">
-      </picture>
-    </td>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dark/code-128.png">
-        <img src="docs/assets/screenshots/light/code-128.png" width="240" alt="Flatpack Family card with its Code 128 barcode">
-      </picture>
-    </td>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dark/lock-screen.png">
-        <img src="docs/assets/screenshots/light/lock-screen.png" width="240" alt="Brutto Minus Live Activity with a scannable QR code">
-      </picture>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/assets/screenshots/wallet.png" width="240" alt="Wallet with fictional membership cards, and the nearby one's code ready to scan">
+  <img src="docs/assets/screenshots/card.png" width="240" alt="Brutto Minus card with its QR code">
+  <img src="docs/assets/screenshots/lock-screen.png" width="240" alt="Brutto Minus Live Activity with a scannable QR code">
+</p>
 
 ## Install
 

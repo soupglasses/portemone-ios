@@ -10,42 +10,26 @@ final class ReadmeScreenshotTests: XCTestCase {
 
   override func setUp() async throws {
     continueAfterFailure = false
-  }
-
-  override func tearDown() async throws {
     XCUIDevice.shared.appearance = .light
   }
 
-  func testLight() { takeScreenshots(in: .light, named: "light") }
-
-  func testDark() { takeScreenshots(in: .dark, named: "dark") }
-
-  private func takeScreenshots(in appearance: XCUIDevice.Appearance, named theme: String) {
-    XCUIDevice.shared.appearance = appearance
+  func testScreenshots() {
     app.launchArguments = ["--demo"]
     app.launch()
     let nearby = app.buttons["nearbyCard"].firstMatch
     XCTAssertTrue(nearby.waitForExistence(timeout: 10))
-    keepScreenshot("\(theme)-wallet")
+    keepScreenshot("wallet")
 
     nearby.tap()
     XCTAssertTrue(app.otherElements["pass"].waitForExistence(timeout: 5))
-    keepScreenshot("\(theme)-card")
+    keepScreenshot("card")
 
     app.buttons["More"].tap()
     app.buttons["Show on Lock Screen"].tap()
     XCTAssertTrue(app.otherElements["pass"].waitForExistence(timeout: 5))
     springboard.openNotificationCenter()
-    keepScreenshot("\(theme)-lock-screen")
+    keepScreenshot("lock-screen")
     XCUIDevice.shared.press(.home)
-
-    app.terminate()
-    app.launch()
-    let furniture = app.button(containing: "Flatpack Family")
-    XCTAssertTrue(furniture.waitForExistence(timeout: 10))
-    furniture.tap()
-    XCTAssertTrue(app.otherElements["pass"].waitForExistence(timeout: 5))
-    keepScreenshot("\(theme)-code-128")
   }
 
   private func keepScreenshot(_ name: String) {
