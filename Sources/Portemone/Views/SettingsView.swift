@@ -59,7 +59,10 @@ struct SettingsView: View {
         } footer: {
           Text("Crash reports and events, without your cards, codes, stores or location.")
         }
-        Section { NavigationLink("Open source licenses") { LicensesView() } }
+        Section {
+          NavigationLink("Open source licenses") { LicensesView() }
+          LabeledContent("Version", value: Diagnostics.version)
+        }
       }
       .navigationTitle("Settings")
       .navigationBarTitleDisplayMode(.inline)

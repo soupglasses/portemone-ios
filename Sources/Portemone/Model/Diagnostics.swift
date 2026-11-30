@@ -42,10 +42,15 @@ final class Diagnostics: NSObject, MXMetricManagerSubscriber {
 
   nonisolated func didReceive(_ payloads: [MXMetricPayload]) {}
 
-  static func export(state: [String]) throws -> URL {
+  /// The version and its build, as TestFlight names them.
+  static var version: String {
     let info = Bundle.main.infoDictionary
+    return "\(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))"
+  }
+
+  static func export(state: [String]) throws -> URL {
     var parts = [
-      "Portemoné \(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))",
+      "Portemoné \(version)",
       "iOS \(UIDevice.current.systemVersion)",
     ]
     parts += state + ["", "Events"] + events()
