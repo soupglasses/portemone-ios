@@ -121,17 +121,16 @@ xcodegen generate
 device=$(mise run --quiet simulator)
 # A simulator takes minutes to start for the first time, which the build does not wait for.
 xcrun simctl bootstatus "$device" -b &
-xcodebuild build-for-testing -project Portemone.xcodeproj -scheme Portemone \\
-  -destination "platform=iOS Simulator,id=$device" \\
-  -derivedDataPath build/DerivedData CODE_SIGN_IDENTITY=-
+build=(-project Portemone.xcodeproj -scheme Portemone
+  -destination "platform=iOS Simulator,id=$device" -derivedDataPath build/DerivedData
+  CODE_SIGN_IDENTITY=-)
+# Nothing reads the index of a build that is only tested.
+xcodebuild build-for-testing "${build[@]}" COMPILER_INDEX_STORE_ENABLE=NO
 wait
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
-xcodebuild test-without-building -project Portemone.xcodeproj -scheme Portemone \\
-  -destination "platform=iOS Simulator,id=$device" \\
-  -derivedDataPath build/DerivedData \\
+xcodebuild test-without-building "${build[@]}" \\
   -resultBundlePath "build/Portemone-$(date +%Y%m%d-%H%M%S).xcresult" \\
-  -collect-test-diagnostics never \\
-  CODE_SIGN_IDENTITY=- "$@"
+  -collect-test-diagnostics never "$@"
 {% else %}
 echo 'The UI tests need a Mac with Xcode.' >&2
 exit 1
@@ -144,10 +143,9 @@ hide = true
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-device=$(xcrun simctl list devices available --json | jq -er '
+xcrun simctl list devices available --json | jq -er '
   [.devices | to_entries[] | select(.key | contains(".iOS-"))
     | {version: [.key | scan("[0-9]+") | tonumber], device: .value[]}
     | select(.device.name | test("^iPhone [0-9]+ Pro$"))]
-  | max_by(.version).device.udid')
-echo "$device"
+  | max_by(.version).device.udid'
 """

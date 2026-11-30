@@ -33,10 +33,7 @@ final class ArrivalTests: XCTestCase {
     XCTAssertFalse(nearbyCard.exists)
     XCTAssertTrue(look(at: store) { nearbyCard.exists })
     XCTAssertTrue(app.staticTexts["Brutto, Centrum"].exists)
-    springboard.openNotificationCenter()
-    // Earlier notifications can be below the ones that are new.
-    if !lockScreenCard.waitForExistence(timeout: 10) { springboard.swipeUp() }
-    XCTAssertTrue(lockScreenCard.waitForExistence(timeout: 10))
+    XCTAssertTrue(findCardOnLockScreen())
     XCUIDevice.shared.press(.home)
     app.activate()
     XCTAssertTrue(look(at: away) { !nearbyCard.exists })
@@ -67,9 +64,7 @@ final class ArrivalTests: XCTestCase {
     app.launch()
     XCTAssertTrue(look(at: store) { nearbyCard.exists })
     tapAutomaticCards()
-    springboard.openNotificationCenter()
-    if !lockScreenCard.waitForExistence(timeout: 10) { springboard.swipeUp() }
-    XCTAssertTrue(lockScreenCard.waitForExistence(timeout: 10))
+    XCTAssertTrue(findCardOnLockScreen())
   }
 
   private var nearbyCard: XCUIElement { app.buttons["nearbyCard"].firstMatch }
@@ -79,6 +74,13 @@ final class ArrivalTests: XCTestCase {
     springboard.descendants(matching: .any).matching(
       NSPredicate(format: "label CONTAINS %@", "Brutto Minus")
     ).firstMatch
+  }
+
+  private func findCardOnLockScreen() -> Bool {
+    springboard.openNotificationCenter()
+    // Earlier notifications can be below the ones that are new.
+    if !lockScreenCard.waitForExistence(timeout: 10) { springboard.swipeUp() }
+    return lockScreenCard.waitForExistence(timeout: 10)
   }
 
   @discardableResult private func tapAutomaticCards() -> XCUIElement {
@@ -97,9 +99,13 @@ final class ArrivalTests: XCTestCase {
   private func turnOnAutomaticCards() {
     let settings = app.buttons["Settings"]
     let toggle = tapAutomaticCards()
-    // Only asked once for all tests, as it cannot be reset.
+    let location = springboard.buttons["Allow While Using App"]
+    // Notifications are only asked about once for all tests, as that cannot be reset.
     let notifications = springboard.buttons["Allow"]
-    if notifications.waitForExistence(timeout: 10) { notifications.tap() }
+    for _ in 0..<30 where !notifications.exists && !location.exists {
+      RunLoop.current.run(until: .now + 1)
+    }
+    if notifications.exists { notifications.tap() }
     answer("Allow While Using App")
     answer("Change to Always Allow")
     let isOn = XCTNSPredicateExpectation(
