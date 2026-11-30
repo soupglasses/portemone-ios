@@ -99,11 +99,23 @@ exit 1
 """
 
 [tasks.release]
-description = "Tag the next version and push it, which uploads it to TestFlight"
+description = "Tag the next version, or the one given, and push it, which uploads it to TestFlight"
 run = """
-set -e
-version=$(git cliff --bumped-version)
-git tag --annotate "$version"
+#!/usr/bin/env bash
+set -euo pipefail
+version=${1:-$(git cliff --bumped-version)}
+notes=$(mktemp)
+{
+  echo
+  echo "# What to test in $version, for the testers. Leave it empty to cancel."
+  git cliff --unreleased --strip all | sed 's/^/# /'
+} > "$notes"
+git tag --annotate --edit --file "$notes" "$version"
+# Git accepts an empty message from a file.
+if [ -z "$(git tag --list "$version" --format='%(contents:subject)')" ]; then
+  git tag --delete "$version"
+  exit 1
+fi
 git push origin "$version"
 """
 

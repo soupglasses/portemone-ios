@@ -129,19 +129,9 @@ Enter the address that `wrangler deploy` prints as `RelayURL` in `Support/App-In
 
 ## TestFlight
 
-Pushing a tag that is a version, such as `0.1.1`, uploads that version to TestFlight and publishes
-it as a release on GitHub. It then submits the build for beta review, and Apple offers it to the
-external testers once it is approved. The tag's message opens the release's notes and is what
-TestFlight shows the testers under "What to Test", so write it for them:
-
-```sh
-mise run release
-```
-
-It takes the next version from the commits since the last tag, where a `feat` starts a new minor
-version, and opens your editor for the message.
-
-This needs the following once:
+`mise run release` tags the next version, which uploads it to TestFlight and publishes it as a
+release on GitHub. Write the tag's message for the testers, who read it under "What to Test".
+Uploading needs this once:
 
 - Register the app group `group.dev.finnes.portemone` and the identifiers `dev.finnes.portemone`
   and `dev.finnes.portemone.widget` under **Certificates, Identifiers & Profiles**. Both identifiers
