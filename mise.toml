@@ -86,7 +86,8 @@ signing=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH"
 xcodebuild archive -project Portemone.xcodeproj -scheme Portemone \\
   -destination 'generic/platform=iOS' -archivePath build/Portemone.xcarchive \\
   -derivedDataPath build/DerivedData "${signing[@]}" \\
-  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \\
+  ${MARKETING_VERSION:+MARKETING_VERSION="$MARKETING_VERSION"}
 xcodebuild -exportArchive -archivePath build/Portemone.xcarchive \\
   -exportOptionsPlist Support/ExportOptions.plist -exportPath build/export "${signing[@]}"
 {% else %}

@@ -129,7 +129,8 @@ Enter the address that `wrangler deploy` prints as `RelayURL` in `Support/App-In
 
 ## TestFlight
 
-`MARKETING_VERSION` in `project.yml` is the version of an upload. Uploading needs this once:
+Pushing a tag that is a version, such as `0.1.1`, uploads that version to TestFlight and publishes
+it as a release on GitHub. Uploading needs this once:
 
 - Register the app group `group.dev.finnes.portemone` and the identifiers `dev.finnes.portemone`
   and `dev.finnes.portemone.widget` under **Certificates, Identifiers & Profiles**. Both identifiers
