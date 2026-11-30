@@ -1,0 +1,11 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sofie Finnes <sofie+git@finnes.dev>
+SPDX-License-Identifier: LicenseRef-All-Rights-Reserved
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="48" viewBox="0 0 264 48" role="img" aria-labelledby="title">
+  <title id="title">Join the TestFlight beta</title>
+  <rect width="264" height="48" rx="24" fill="#211D47" />
+  <path transform="translate(10 3.7) scale(0.4)" d="M54,24.55C40.75,24.55 30,35.3 30,48.55C30,60 47,71.5 52.1,76Q54,77.8 55.9,76C61,71.5 78,60 78,48.55C78,35.3 67.25,24.55 54,24.55Z" fill="#FF5DAD" />
+  <text x="52" y="29.5" textLength="184" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#FFFDF4">Join the TestFlight beta</text>
+</svg>

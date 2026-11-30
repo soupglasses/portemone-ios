@@ -43,6 +43,10 @@ nearby-card notifications. Requires iOS 26+.
   </tr>
 </table>
 
+## Install
+
+<a href="https://testflight.apple.com/join/BYx1m8Vw"><img src="docs/assets/testflight.svg" width="264" height="48" alt="Join the TestFlight beta"></a>
+
 ## Features
 
 - Cards near you come first, with the nearest one's code ready to scan. The others show how far
