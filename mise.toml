@@ -148,12 +148,6 @@ build=(-project Portemone.xcodeproj -scheme Portemone -derivedDataPath build/Der
 xcodebuild build-for-testing "${build[@]}" -destination 'generic/platform=iOS Simulator' \\
   ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO
 device=$(mise run --quiet simulator)
-# An iOS 27 simulator shows no notification permission prompt after its first start, so one that
-# is off starts twice.
-if xcrun simctl list devices | grep -qF "($device) (Shutdown)"; then
-  xcrun simctl bootstatus "$device" -b
-  xcrun simctl shutdown "$device"
-fi
 xcrun simctl bootstatus "$device" -b
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
 xcodebuild test-without-building "${build[@]}" -destination "platform=iOS Simulator,id=$device" \\
