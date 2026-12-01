@@ -62,6 +62,18 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install_args: xcodegen
+      # An iOS 27 simulator shows no notification prompt after its first start, and the app waits
+      # for that answer before it asks for location.
+      - name: Allow the app's notifications in the simulator
+        if: matrix.task == 'test-arrivals'
+        run: |
+          brew tap wix/brew
+          brew install applesimutils
+          device=$(mise run --quiet simulator)
+          xcrun simctl bootstatus "$device" -b
+          applesimutils --byId "$device" --bundle dev.finnes.portemone \
+            --setPermissions notifications=YES
+          xcrun simctl shutdown "$device"
       - name: Test in the simulator
         run: mise run ${{ matrix.task }}
       - name: Save the test results
