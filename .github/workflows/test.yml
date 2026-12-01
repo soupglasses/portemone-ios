@@ -68,6 +68,7 @@ jobs:
         if: matrix.task == 'test-arrivals'
         run: |
           brew tap wix/brew
+          brew trust --formula wix/brew/applesimutils
           brew install applesimutils
           device=$(mise run --quiet simulator)
           xcrun simctl bootstatus "$device" -b
